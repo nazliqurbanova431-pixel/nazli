@@ -1,0 +1,115 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+
+int kart_deyeri(int kart) {
+    if (kart >= 2 && kart <= 10) return kart;
+    if (kart == 11 || kart == 12 || kart == 13) return 10; // J,Q,K
+    return 11; // A (As)
+}
+
+int hesabla(int hand[], int say) {
+    int toplam = 0;
+    int ac_sayi = 0;
+
+    for (int i = 0; i < say; i++) {
+        int d = kart_deyeri(hand[i]);
+        toplam += d;
+        if (hand[i] == 14) ac_sayi++; // A üçün
+    }
+
+    while (toplam > 21 && ac_sayi > 0) {
+        toplam -= 10;
+        ac_sayi--;
+    }
+
+    return toplam;
+}
+
+int rast_kart() {
+    return rand() % 13 + 2; // 2–14 arası (14 = A)
+}
+
+void kart_yaz(int kart) {
+    if (kart >= 2 && kart <= 10) printf("%d", kart);
+    else if (kart == 11) printf("J");
+    else if (kart == 12) printf("Q");
+    else if (kart == 13) printf("K");
+    else if (kart == 14) printf("A");
+}
+
+int main() {
+    srand(time(NULL));
+
+    int player[10];
+    int dealer[10];
+    int p_count = 0, d_count = 0;
+
+    // Başlanğıc kartlar
+    player[p_count++] = rast_kart();
+    player[p_count++] = rast_kart();
+
+    dealer[d_count++] = rast_kart();
+    dealer[d_count++] = rast_kart();
+
+    char secim;
+
+    // OYUNCU NÖVBƏSİ
+    while (1) {
+        printf("\nSənin kartların: ");
+        for (int i = 0; i < p_count; i++) { kart_yaz(player[i]); printf(" "); }
+
+        printf("(cəmi: %d)", hesabla(player, p_count));
+
+        printf("\nDilerin kartı (görünən): ");
+        kart_yaz(dealer[0]);
+
+        printf("\nKart istəyirsən? (h = hə / y = yox): ");
+        scanf(" %c", &secim);
+
+        if (secim == 'h') {
+            player[p_count++] = rast_kart();
+            if (hesabla(player, p_count) > 21) {
+                printf("\n💥 21-i keçdin! Uduzdun.\n");
+                return 0;
+            }
+        } 
+        else if (secim == 'y') {
+            break;
+        } 
+        else {
+            printf("Xetalı seçim. 'h' və ya 'y' yaz!\n");
+        }
+    }
+
+    // DİLER NÖVBƏSİ
+    printf("\n--- Diler oynayır ---\n");
+
+    while (hesabla(dealer, d_count) < 17) {
+        dealer[d_count++] = rast_kart();
+    }
+
+    // NƏTİCƏ
+    int player_total = hesabla(player, p_count);
+    int dealer_total = hesabla(dealer, d_count);
+
+    printf("\nSənin kartların: ");
+    for (int i = 0; i < p_count; i++) { kart_yaz(player[i]); printf(" "); }
+    printf("(cəmi: %d)\n", player_total);
+
+    printf("Dilerin kartları: ");
+    for (int i = 0; i < d_count; i++) { kart_yaz(dealer[i]); printf(" "); }
+    printf("(cəmi: %d)\n", dealer_total);
+
+    if (dealer_total > 21 || player_total > dealer_total) {
+        printf("\n🎉 Sən qalib oldun!\n");
+    } 
+    else if (dealer_total == player_total) {
+        printf("\n🤝 Bərabərə qaldınız!\n");
+    } 
+    else {
+        printf("\n😞 Diler qalib gəldi!\n");
+    }
+
+    return 0;
+}
